@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clippy clips generator</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="panel hero-panel">
+      <div class="hero-copy">
+        <p class="eyebrow">Local clip generator</p>
+        <h1><span class="accent">Clippy</span> clips generator</h1>
+        <p class="hero-subtitle">
+          Upload a video or paste a YouTube link. Generate highlights first, then render the selected clips.
+        </p>
+      </div>
+
+      <div class="workflow-card">
+        <div class="workflow-title">Workflow</div>
+        <div class="workflow-steps" aria-label="Pipeline stages">
+          <span class="workflow-pill">1 Input</span>
+          <span class="workflow-arrow">→</span>
+          <span class="workflow-pill">2 Selection</span>
+          <span class="workflow-arrow">→</span>
+          <span class="workflow-pill">3 Render</span>
+        </div>
+        <p class="workflow-note">
+          Selection runs first. Render stays locked until the highlights stage finishes.
+        </p>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <section class="panel source-panel">
+        <div class="tabs" role="tablist" aria-label="Input source">
+          <button class="tab active" data-mode="url" type="button">YouTube Link</button>
+          <button class="tab" data-mode="upload" type="button">Select File</button>
+        </div>
+
+        <form id="jobForm" class="source-form">
+          <input type="hidden" id="sourceType" name="source_type" value="url" />
+
+          <div id="urlBlock" class="field-group">
+            <label for="sourceUrl">Video link</label>
+            <div class="input-row">
+              <input id="sourceUrl" name="source_url" type="url" placeholder="https://youtube.com/watch?v=..." />
+              <button id="startBtn" type="submit" class="primary">Generate highlights</button>
+            </div>
+            <p class="hint">The server downloads the video locally with yt-dlp and passes it into the pipeline.</p>
+          </div>
+
+          <div id="uploadBlock" class="field-group hidden">
+            <label for="uploadFile">Local video file</label>
+            <div class="input-row">
+              <input id="uploadFile" name="upload" type="file" accept="video/*" />
+              <button id="startBtnUpload" type="submit" class="primary">Generate highlights</button>
+            </div>
+            <p class="hint">The browser uploads the file to the local server first.</p>
+          </div>
+
+          <div class="actions">
+            <a id="selectionFileLink" class="secondary-link hidden" href="#" target="_blank" rel="noreferrer">
+              Download selections.json
+            </a>
+            <button id="renderBtn" type="button" class="secondary" disabled>Start render</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel status-panel" id="statusPanel">
+        <div class="panel-head">
+          <h2>Job status</h2>
+          <span id="statusBadge" class="status-chip" data-status="idle">idle</span>
+        </div>
+
+        <div class="status-topline">
+          <div id="statusIndicator" class="status-indicator" data-state="idle" aria-hidden="true">
+            <span class="spinner hidden" id="statusSpinner"></span>
+            <span class="status-mark status-mark-check hidden" id="statusCheck">✓</span>
+            <span class="status-mark status-mark-error hidden" id="statusError">!</span>
+            <span class="status-mark status-mark-idle" id="statusIdle"></span>
+          </div>
+
+          <div class="status-copy">
+            <div id="statusText" class="status-value">Idle</div>
+            <div id="statusMessage" class="status-message">Waiting for a source.</div>
+            <div id="statusMeta" class="status-meta"></div>
+            <div id="statusTimer" class="status-timer hidden"></div>
+          </div>
+        </div>
+
+        <div class="status-progress" aria-hidden="true">
+          <div id="statusProgressFill" class="status-progress-fill"></div>
+        </div>
+
+        <div class="stage-tracker" aria-label="Pipeline progress">
+          <span id="stageInput" class="stage-pill">Input</span>
+          <span class="stage-arrow">→</span>
+          <span id="stageSelection" class="stage-pill">Selection</span>
+          <span class="stage-arrow">→</span>
+          <span id="stageRender" class="stage-pill">Render</span>
+        </div>
+      </section>
+    </section>
+
+    <section class="results-grid">
+      <section class="panel list-panel" id="highlightsPanel">
+        <div class="panel-head">
+          <h2>Highlights</h2>
+          <span id="selectionCount" class="pill">0</span>
+        </div>
+        <div id="selectionsList" class="list empty">No selections yet.</div>
+      </section>
+
+      <section class="panel clips-panel" id="clipsPanel">
+        <div class="panel-head">
+          <h2>Generated clips</h2>
+          <span id="clipCount" class="pill">0</span>
+        </div>
+        <div id="clipsList" class="clips empty">No clips yet.</div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
